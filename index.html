@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood Kitchen – what to cook for how you feel</title>
+<meta name="description" content="Pick your mood, get a dish and a mood card you can save or share.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🍲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffd60a;--ink:#2b1d0e;--card:#fffdf6;--font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background-color:var(--bg);background-image:conic-gradient(rgba(255,255,255,.5) 25%,transparent 0 50%,rgba(255,255,255,.5) 0 75%,transparent 0);background-size:72px 72px;color:var(--ink);min-height:100vh;transition:background-color .5s;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:clamp(2.6rem,10vw,5rem);line-height:.95;margin:0 0 16px;font-weight:800;letter-spacing:-.03em;text-shadow:4px 4px 0 #fff,6px 6px 0 var(--ink);transform:rotate(-1.5deg);transform-origin:left}
+.sub{font-size:1.1rem;font-weight:600;max-width:46ch;margin:0 0 28px;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px 16px;box-shadow:4px 4px 0 var(--ink)}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:22px}
+.moods button{font:inherit;font-weight:600;font-size:1rem;padding:14px 8px;border:2px solid var(--ink);border-radius:18px;background:var(--c,#fff);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,background .15s}
+.moods button span{display:block;font-size:1.8rem;line-height:1.2}
+.moods button:hover{transform:translateY(-3px) rotate(-1deg)}
+.moods button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.opts{display:inline-flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:18px;font-weight:600;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:10px 18px}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--ink)}
+.card{background:var(--card);border-radius:28px;padding:28px 24px;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.card .quote{font-size:1.15rem;font-weight:600;margin:0 0 18px}
+.card .dish{text-shadow:none;font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}
+.card .meta{margin:0 0 14px;font-weight:600;opacity:.75}
+.card .how{margin:0;font-size:1.05rem;max-width:60ch}
+.empty{font-size:1.1rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.actions button{font:inherit;font-weight:600;padding:11px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.actions button.ghost{background:transparent;color:var(--ink)}
+.actions button:hover{opacity:.85}
+h2{font-size:1.5rem;margin:36px 0 10px;text-shadow:2px 2px 0 #fff}
+.favs{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.favs li{border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;background:#fff}
+.note{margin-top:8px;font-weight:600;display:inline-block;background:#fff;border-radius:12px;padding:4px 12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+footer{margin-top:40px;font-size:.95rem;font-weight:600}
+.calc{background:var(--card);border:2px solid var(--ink);border-radius:28px;padding:24px;margin-top:36px}
+.calc h2{margin-top:0;text-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.grid label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.95rem}
+.grid input,.grid select{font:inherit;padding:10px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.calc button{font:inherit;font-weight:600;padding:11px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.out{margin-top:16px;font-size:1.05rem}
+.out strong{font-size:1.6rem;display:block;letter-spacing:-.02em}
+.out p{margin:6px 0}
+.small{font-size:.9rem;opacity:.75}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mood Kitchen</h1>
+  <p class="sub">Not sure what to cook? Tell us how you feel. Get a dish, a mood card, and a picture you can send to your family group.</p>
+
+  <div class="moods" id="moods" role="group" aria-label="Pick your mood"></div>
+
+  <div class="opts">
+    <label><input type="checkbox" id="veg"> Vegetarian only</label>
+    <label><input type="checkbox" id="quick"> Under 30 minutes</label>
+  </div>
+
+  <section class="card" id="card" aria-live="polite">
+    <p class="empty">Tap a mood above to get started.</p>
+  </section>
+
+  <div class="actions" id="actions" hidden>
+    <button id="shuffle">Show another dish</button>
+    <button id="save" class="ghost">Save card as picture</button>
+    <button id="share" class="ghost">Share</button>
+    <button id="fav" class="ghost">Add to favourites</button>
+  </div>
+
+  <h2>Your favourites</h2>
+  <ul class="favs" id="favs"></ul>
+  <p class="note" id="favnote">Dishes you save stay on this device.</p>
+
+  <section class="calc" aria-labelledby="calch">
+    <h2 id="calch">Daily calorie calculator</h2>
+    <p class="small" style="margin-top:0">Find out roughly how many calories your body needs each day. Then see how today’s dish fits in.</p>
+    <div class="grid">
+      <label>Age (years)<input id="age" type="number" inputmode="numeric" min="15" max="90" value="25"></label>
+      <label>Gender<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+      <label>Height (cm)<input id="height" type="number" inputmode="numeric" min="120" max="230" value="170"></label>
+      <label>Weight (kg)<input id="weight" type="number" inputmode="decimal" min="30" max="250" value="70"></label>
+      <label>Activity<select id="act">
+        <option value="1.2">Mostly sitting</option>
+        <option value="1.375" selected>Light walking</option>
+        <option value="1.55">Active most days</option>
+        <option value="1.725">Very active</option></select></label>
+      <label>Goal<select id="goal">
+        <option value="-400">Lose weight slowly</option>
+        <option value="0" selected>Stay the same</option>
+        <option value="300">Gain weight slowly</option></select></label>
+    </div>
+    <button id="calcbtn">Calculate my calories</button>
+    <div class="out" id="calcout" aria-live="polite"></div>
+    <p class="small">These are estimates for healthy adults, not medical advice. For a health condition, pregnancy or a big weight goal, speak to a doctor or dietitian.</p>
+  </section>
+
+  <footer>Made with one HTML file. Hosted free on GitHub Pages.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const MOODS = {
+  Happy:{e:"😄",bg:"#ffd60a",q:"Good mood deserves a good plate.",d:[
+    ["Chicken Biryani",90,0,"Layer spiced chicken and half-cooked rice, seal the pot, and cook on low heat for 25 minutes."],
+    ["Pakoras with Chutney",25,1,"Mix besan, spices and sliced onion and potato. Fry in hot oil until golden."],
+    ["Gulab Jamun",45,1,"Fry milk-powder dough balls and soak them in warm sugar syrup."]]},
+  Tired:{e:"😴",bg:"#5ec8ff",q:"You did enough today. Keep dinner simple.",d:[
+    ["Masoor Dal and Rice",25,1,"Boil red lentils with turmeric, then pour over a sizzling garlic and cumin tadka."],
+    ["Egg Fried Rice",15,0,"Scramble eggs, add leftover rice, soy sauce and spring onions, and toss on high heat."],
+    ["Khichdi with Yogurt",30,1,"Cook rice and moong dal together until soft and creamy. Serve with plain yogurt."]]},
+  Stressed:{e:"😣",bg:"#7be06b",q:"Breathe. Chopping is calming, so start there.",d:[
+    ["Chicken Karahi",40,0,"Cook chicken with tomatoes, ginger and green chillies in a wok until the oil separates."],
+    ["Aloo Gobi",30,1,"Stir-fry potato and cauliflower with cumin, turmeric and coriander until tender."],
+    ["Chai and Paratha",20,1,"Roll and pan-fry paratha with ghee. Brew strong chai with cardamom."]]},
+  Cozy:{e:"🌧️",bg:"#ff9a62",q:"Rainy day, warm kitchen, slow cooking.",d:[
+    ["Daal Chawal",35,1,"Simmer yellow lentils until thick, then finish with fried onions and cumin."],
+    ["Chicken Corn Soup",30,0,"Simmer shredded chicken and corn in stock, then stir in beaten egg and pepper."],
+    ["Halwa Puri",60,1,"Make semolina halwa with ghee and sugar. Fry puffed puris and serve hot."]]},
+  Celebrating:{e:"🎉",bg:"#ff6fb5",q:"Make it a feast. You earned it.",d:[
+    ["Mutton Pulao",100,0,"Boil mutton with whole spices for stock, then cook the rice in that stock."],
+    ["Paneer Tikka",35,1,"Marinate paneer in spiced yogurt, then grill or pan-sear until charred at the edges."],
+    ["Kheer",50,1,"Simmer rice in milk with sugar and cardamom until thick. Top with pistachios."]]},
+  Rushed:{e:"⚡",bg:"#ff6b6b",q:"Ten minutes and a hungry stomach? Done.",d:[
+    ["Masala Omelette",10,0,"Whisk eggs with onion, tomato, green chilli and salt. Cook on a hot pan."],
+    ["Chana Chaat",10,1,"Mix boiled chickpeas with onion, tomato, lemon, chaat masala and mint."],
+    ["Bread Sandwich Toastie",10,1,"Fill bread with cucumber, tomato and cheese, then toast until crisp."]]}
+};
+const $ = id => document.getElementById(id);
+let mood = null, current = null, lastIdx = -1;
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem("mk-favs") || "[]"); } catch (e) {}
+
+// Build mood buttons
+Object.entries(MOODS).forEach(([name, m]) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-pressed", "false");
+  b.style.setProperty("--c", m.bg);
+  b.innerHTML = `<span>${m.e}</span>${name}`;
+  b.onclick = () => { mood = name; lastIdx = -1; pick(); };
+  $("moods").appendChild(b);
+});
+
+function pool() {
+  const veg = $("veg").checked, quick = $("quick").checked;
+  let list = MOODS[mood].d.filter(x => (!veg || x[2]) && (!quick || x[1] <= 30));
+  if (!list.length) {
+    // fall back to any dish from any mood that fits the filters
+    list = Object.values(MOODS).flatMap(m => m.d).filter(x => (!veg || x[2]) && (!quick || x[1] <= 30));
+  }
+  return list;
+}
+
+function pick() {
+  if (!mood) return;
+  const list = pool();
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && list[i][0] === lastIdx);
+  current = list[i]; lastIdx = current[0];
+  render();
+}
+
+function render() {
+  const m = MOODS[mood];
+  document.documentElement.style.setProperty("--bg", m.bg);
+  document.querySelectorAll("#moods button").forEach(b =>
+    b.setAttribute("aria-pressed", b.textContent.trim().endsWith(mood)));
+  $("card").innerHTML = `
+    <p class="quote">${m.e} ${m.q}</p>
+    <h2 class="dish" style="margin-top:0">${current[0]}</h2>
+    <p class="meta">${current[1]} min · ${current[2] ? "Vegetarian" : "Non-vegetarian"} · about ${CAL[current[0]]} kcal per serving${dailyTarget ? ` (${Math.round(CAL[current[0]] / dailyTarget * 100)}% of your daily target)` : ""}</p>
+    <p class="how">${current[3]}</p>`;
+  $("actions").hidden = false;
+  $("fav").textContent = favs.includes(current[0]) ? "Remove from favourites" : "Add to favourites";
+}
+
+function toast(t) {
+  const el = $("toast"); el.textContent = t; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1800);
+}
+
+function renderFavs() {
+  $("favs").innerHTML = favs.map(f => `<li>${f}</li>`).join("");
+  $("favnote").style.display = favs.length ? "none" : "block";
+}
+
+function wrap(ctx, text, x, y, w, lh) {
+  const words = text.split(" "); let line = "";
+  words.forEach(word => {
+    const t = line + word + " ";
+    if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, y); line = word + " "; y += lh; }
+    else line = t;
+  });
+  ctx.fillText(line, x, y);
+  return y + lh;
+}
+
+function drawCard() {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+  const x = c.getContext("2d"), m = MOODS[mood];
+  x.fillStyle = m.bg; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = "rgba(255,255,255,.5)";
+  for (let r = 0; r < 15; r++) for (let q = 0; q < 15; q++) if ((r + q) % 2 === 0) x.fillRect(q * 72, r * 72, 72, 72);
+  x.fillStyle = "#fffdf6"; x.strokeStyle = "#2b1d0e"; x.lineWidth = 6;
+  x.beginPath(); x.roundRect(70, 70, 940, 940, 48); x.fill(); x.stroke();
+  x.fillStyle = "#2b1d0e";
+  x.font = "140px sans-serif"; x.fillText(m.e, 120, 260);
+  x.font = "600 44px system-ui, sans-serif"; let y = wrap(x, m.q, 120, 350, 840, 58);
+  x.font = "800 84px system-ui, sans-serif"; y = wrap(x, current[0], 120, y + 50, 840, 96);
+  x.font = "600 38px system-ui, sans-serif";
+  x.fillText(`${current[1]} min · ${current[2] ? "Veg" : "Non-veg"} · ~${CAL[current[0]]} kcal`, 120, y + 10);
+  x.font = "400 38px system-ui, sans-serif"; wrap(x, current[3], 120, y + 90, 840, 52);
+  x.font = "600 30px system-ui, sans-serif"; x.fillText("Mood Kitchen", 120, 960);
+  return c;
+}
+
+$("shuffle").onclick = pick;
+$("veg").onchange = $("quick").onchange = () => mood && pick();
+
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "mood-card.png"; a.href = drawCard().toDataURL("image/png"); a.click();
+  toast("Card saved");
+};
+
+$("share").onclick = async () => {
+  const text = `${MOODS[mood].e} Feeling ${mood.toLowerCase()}? I’m cooking ${current[0]} today! ${location.href}`;
+  try {
+    if (navigator.share) await navigator.share({ title: "Mood Kitchen", text });
+    else { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere"); }
+  } catch (e) {}
+};
+
+$("fav").onclick = () => {
+  const n = current[0];
+  favs = favs.includes(n) ? favs.filter(f => f !== n) : [...favs, n];
+  try { localStorage.setItem("mk-favs", JSON.stringify(favs)); } catch (e) {}
+  renderFavs(); render();
+};
+
+// Approximate calories per serving
+const CAL = {"Chicken Biryani":550,"Pakoras with Chutney":320,"Gulab Jamun":300,"Masoor Dal and Rice":420,
+  "Egg Fried Rice":480,"Khichdi with Yogurt":380,"Chicken Karahi":400,"Aloo Gobi":220,"Chai and Paratha":380,
+  "Daal Chawal":450,"Chicken Corn Soup":180,"Halwa Puri":650,"Mutton Pulao":600,"Paneer Tikka":350,
+  "Kheer":280,"Masala Omelette":220,"Chana Chaat":230,"Bread Sandwich Toastie":300};
+let dailyTarget = 0;
+
+$("calcbtn").onclick = () => {
+  const age = +$("age").value, h = +$("height").value, w = +$("weight").value;
+  const male = $("sex").value === "m", act = +$("act").value, goal = +$("goal").value;
+  const out = $("calcout");
+  if (!(age >= 15 && age <= 90 && h >= 120 && h <= 230 && w >= 30 && w <= 250)) {
+    out.textContent = "Please enter age 15–90, height 120–230 cm and weight 30–250 kg.";
+    return;
+  }
+  const bmr = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161);
+  const maintain = Math.round(bmr * act);
+  const floor = male ? 1500 : 1200;
+  dailyTarget = Math.max(floor, maintain + goal);
+  const bmi = w / ((h / 100) ** 2);
+  const band = bmi < 18.5 ? "below the usual healthy range" : bmi < 25 ? "within the usual healthy range" : "above the usual healthy range";
+  out.innerHTML = `<strong>${dailyTarget} kcal a day</strong>
+    <p>To stay at your current weight you need about ${maintain} kcal. Your body burns about ${Math.round(bmr)} kcal at complete rest.</p>
+    <p>Your BMI is ${bmi.toFixed(1)}, which is ${band}. BMI is only a rough guide.</p>
+    <p>A rough split for one day is breakfast ${Math.round(dailyTarget * .25)}, lunch ${Math.round(dailyTarget * .35)}, dinner ${Math.round(dailyTarget * .3)} and snacks ${Math.round(dailyTarget * .1)} kcal.</p>`;
+  if (mood && current) render();
+};
+
+renderFavs();
+</script>
+</body>
+</html>
